@@ -10,14 +10,12 @@ def main():
 
     image_path = sys.argv[1]
 
-    # 1. Завантажуємо TorchScript-модель
+
     model = torch.jit.load("model.pt", map_location="cpu")
     model.eval()
 
-    # 2. Завантажуємо зображення
     img = Image.open(image_path).convert("RGB")
 
-    # 3. Препроцесинг
     preprocess = transforms.Compose([
         transforms.Resize(256),
         transforms.CenterCrop(224),
@@ -29,13 +27,12 @@ def main():
     ])
 
     input_tensor = preprocess(img)
-    input_batch = input_tensor.unsqueeze(0)  # (1, 3, 224, 224)
+    input_batch = input_tensor.unsqueeze(0)  
 
-    # 4. Інференс
+
     with torch.no_grad():
         output = model(input_batch)
 
-    # 5. Softmax і топ-3
     probs = torch.nn.functional.softmax(output[0], dim=0)
     top3 = torch.topk(probs, 3)
 

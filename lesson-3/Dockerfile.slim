@@ -1,30 +1,37 @@
-# Stage 1: Builder with full dependencies
+
 FROM python:3.9 AS builder
 
 WORKDIR /app
 
-# Create a virtual environment
 RUN python -m venv /opt/venv
 ENV VIRTUAL_ENV=/opt/venv
 ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 
-# Install needed dependencies in venv
-RUN pip install --no-cache-dir torch torchvision pillow
 
-# Copy model and script
+RUN pip install --no-cache-dir \
+    "torch==2.2.0+cpu" \
+    "torchvision==0.17.0+cpu" \
+    pillow \
+    -f https://download.pytorch.org/whl/torch_stable.html
+
 COPY model.pt inference.py ./
 
-# Stage 2: Lightweight runtime
+
+RUN find /opt/venv -name "*.pyc" -delete && \
+    find /opt/venv -name "__pycache__" -type d -exec rm -rf {} + && \
+    rm -rf /root/.cache/pip
+
+
 FROM python:3.9-slim
 
 WORKDIR /app
 
-# Copy venv from builder
+
 COPY --from=builder /opt/venv /opt/venv
 ENV VIRTUAL_ENV=/opt/venv
 ENV PATH="$VIRTUAL_ENV/bin:$PATH"
 
-# Copy code and model
+
 COPY --from=builder /app/model.pt /app/model.pt
 COPY --from=builder /app/inference.py /app/inference.py
 

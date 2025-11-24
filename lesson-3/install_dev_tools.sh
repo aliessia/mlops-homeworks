@@ -1,3 +1,4 @@
+
 set -e
 
 LOG_FILE="install.log"
@@ -7,6 +8,11 @@ echo "===== Starting installation $(date) =====" | tee -a "$LOG_FILE"
 check_cmd() {
   command -v "$1" >/dev/null 2>&1
 }
+
+check_python_module() {
+  python3 -c "import $1" >/dev/null 2>&1
+}
+
 
 if check_cmd docker; then
   echo "Docker already installed" | tee -a "$LOG_FILE"
@@ -32,6 +38,7 @@ else
   fi
 fi
 
+
 if check_cmd python3; then
   echo "Python3 already installed" | tee -a "$LOG_FILE"
 else
@@ -44,6 +51,7 @@ else
   fi
 fi
 
+
 if check_cmd pip3; then
   echo "pip3 already installed" | tee -a "$LOG_FILE"
 else
@@ -55,9 +63,40 @@ else
   fi
 fi
 
-echo "Installing Python libs (torch, torchvision, pillow, Django)..." | tee -a "$LOG_FILE"
-pip3 install --upgrade pip >>"$LOG_FILE" 2>&1 || true
-pip3 install torch torchvision pillow Django >>"$LOG_FILE" 2>&1 || true
+echo "Checking Python libraries..." | tee -a "$LOG_FILE"
+
+
+if check_python_module torch; then
+  echo "torch already installed" | tee -a "$LOG_FILE"
+else
+  echo "Installing torch (CPU)..." | tee -a "$LOG_FILE"
+  pip3 install --no-cache-dir "torch==2.2.0+cpu" -f https://download.pytorch.org/whl/torch_stable.html >>"$LOG_FILE" 2>&1
+fi
+
+
+if check_python_module torchvision; then
+  echo "torchvision already installed" | tee -a "$LOG_FILE"
+else
+  echo "Installing torchvision (CPU)..." | tee -a "$LOG_FILE"
+  pip3 install --no-cache-dir "torchvision==0.17.0+cpu" -f https://download.pytorch.org/whl/torch_stable.html >>"$LOG_FILE" 2>&1
+fi
+
+# ---- pillow ----
+if check_python_module PIL; then
+  echo "pillow already installed" | tee -a "$LOG_FILE"
+else
+  echo "Installing pillow..." | tee -a "$LOG_FILE"
+  pip3 install --no-cache-dir pillow >>"$LOG_FILE" 2>&1
+fi
+
+
+if check_python_module django; then
+  echo "Django already installed" | tee -a "$LOG_FILE"
+else
+  echo "Installing Django..." | tee -a "$LOG_FILE"
+  pip3 install --no-cache-dir Django >>"$LOG_FILE" 2>&1
+fi
+
 
 {
   echo "Docker: $(docker --version 2>/dev/null || echo 'not installed')"

@@ -1,7 +1,7 @@
-# Dockerfile.fat
+
 FROM python:3.9
 
-# Fat image includes extra tools
+
 RUN apt-get update && apt-get install -y \
     git \
     wget \
@@ -10,11 +10,13 @@ RUN apt-get update && apt-get install -y \
 
 WORKDIR /app
 
-# Copy model and inference script
 COPY model.pt inference.py ./
 
-# Install Python dependencies
-RUN pip install --no-cache-dir torch torchvision pillow
 
-# Default entrypoint
+RUN pip install --no-cache-dir \
+    "torch==2.2.0+cpu" \
+    "torchvision==0.17.0+cpu" \
+    pillow \
+    -f https://download.pytorch.org/whl/torch_stable.html
+
 ENTRYPOINT ["python", "inference.py"]
