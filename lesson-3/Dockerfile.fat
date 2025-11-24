@@ -1,0 +1,20 @@
+# Dockerfile.fat
+FROM python:3.9
+
+# Fat image includes extra tools
+RUN apt-get update && apt-get install -y \
+    git \
+    wget \
+    vim \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copy model and inference script
+COPY model.pt inference.py ./
+
+# Install Python dependencies
+RUN pip install --no-cache-dir torch torchvision pillow
+
+# Default entrypoint
+ENTRYPOINT ["python", "inference.py"]
